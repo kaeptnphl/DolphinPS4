@@ -45,9 +45,21 @@ Everything else applied cleanly: the fork only adds files under
 `Source/Core/InputCommon/ControllerInterface/PS4Pad/usbpad/`, v04.20 only adds
 `PS4Hook.cpp/h` and changes `XFStructs.cpp`.
 
-## Build
+## Build (2026-12-19, emma)
 
 - Version: `04.20` (`DOLPHIN_PS4_VERSION`; the version is embedded in the ELF with a
   fixed length, so it must have the `XX.YY` form)
 - Title-ID: `DLPH00010` (Dolphin), content label `DOLPHINPS4000000`
 - Built on emma (Debian), packaged as `IV0000-DLPH00010_00-DOLPHINPS4000000.pkg`
+  (kept alongside as `DolphinPS4-v04.20-kaeptnphl.pkg`)
+- 1261 targets compiled, linked cleanly, 59 compiler warnings (no errors). The fork fixes
+  are inside the produced binary: `GImFontRtlReorder` locally defined (PS4Lang.cpp),
+  usbpad linked into inputcommon, libnfs/libsmb2 with the EINTR/sa_family patches from
+  the pinned revisions.
+- Build command sequence (see `~/Developer/build_v0420.sh` on emma):
+  `scripts/build-netlibs.sh`, `scripts/configure-dolphin.sh`, `scripts/build-dolphin.sh`
+  (ninja), `scripts/package-dolphin.sh`, then the package was copied to the console's
+  `/data/pkg/` over FTP (DirectPackageInstaller on the console).
+- Follow-up: the scripts in this repository did not carry the executable bit; the first
+  packaging run failed (`package-dolphin.sh: make-pkg.sh: Keine Berechtigung`). Fixed in
+  the branch history; clone with `git clone -c core.fileMode=false` or `chmod +x scripts/*.sh`.
